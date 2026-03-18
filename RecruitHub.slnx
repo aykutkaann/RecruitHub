@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RecruitHub.Api/RecruitHub.Api.csproj" />
+    <Project Path="src/RecruitHub.Core/RecruitHub.Core.csproj" />
+    <Project Path="src/RecruitHub.Infrastructure/RecruitHub.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RecruitHub.Tests/RecruitHub.Tests.csproj" />
+  </Folder>
+</Solution>
