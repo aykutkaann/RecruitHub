@@ -1,5 +1,7 @@
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using RecruitHub.Api.Extensions;
+using RecruitHub.Api.Validators;
 using RecruitHub.Core.Repositories;
 using RecruitHub.Infrastructure.Data;
 using RecruitHub.Infrastructure.Persistence;
@@ -20,6 +22,10 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+builder.Services.AddValidatorsFromAssemblyContaining<CreateCompanyRequestValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateJobRequestValidator>();
+
 
 var app = builder.Build();
 

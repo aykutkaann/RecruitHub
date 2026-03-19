@@ -1,4 +1,5 @@
-﻿using RecruitHub.Core.Common.Entities;
+﻿using FluentValidation;
+using RecruitHub.Core.Common.Entities;
 using RecruitHub.Core.DTOs;
 using RecruitHub.Core.Repositories;
 
@@ -24,8 +25,15 @@ namespace RecruitHub.Api.Extensions
                 return Results.Ok(await repo.GetByIdAsync(id));
             });
 
-            group.MapPost("/", async (IRepository<Job> repo, CreateJobRequest request) =>
+            group.MapPost("/", async (IRepository<Job> repo, IValidator<CreateJobRequest> validator, CreateJobRequest request) =>
             {
+
+                var validation = await validator.ValidateAsync(request);
+                if (!validation.IsValid)
+                {
+                    return Results.ValidationProblem(validation.ToDictionary());
+                }
+
                 var job = new Job
                 {
                     Title = request.Title,
@@ -42,19 +50,22 @@ namespace RecruitHub.Api.Extensions
 
             });
 
-            group.MapPut("/{id}", async (IRepository<Job> repo, Guid id, CreateJobRequest request) =>
+            group.MapPut("/{id}", async (IRepository<Job> repo, Guid id, IValidator<CreateJobRequest> validator, CreateJobRequest request) =>
             {
+                var validation = await validator.ValidateAsync(request);
+                if (!validation.IsValid)
+                {
+                    return Results.ValidationProblem(validation.ToDictionary());
+                }
+
                 var existingJob = await repo.GetByIdAsync(id);
                 if (existingJob is null) return Results.NotFound();
 
-                var job = new Job
-                {
-                    Title = request.Title,
-                    Description = request.Description,
-                    Requirements = request.Requirements,
-                    CompanyId = request.CompanyId
-
-                };
+                existingJob.Title = request.Title;
+                existingJob.Description = request.Description;
+                existingJob.Requirements = request.Requirements;
+                existingJob.CompanyId = request.CompanyId;
+                existingJob.CreatedAt = DateTimeOffset.UtcNow;
 
                 repo.Update(existingJob);
                 await repo.SaveChangesAsync();
