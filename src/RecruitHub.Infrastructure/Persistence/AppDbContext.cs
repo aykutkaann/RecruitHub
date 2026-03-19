@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RecruitHub.Core.Common.Entities;
 using System;
 using System.Collections.Generic;
@@ -6,7 +7,7 @@ using System.Text;
 
 namespace RecruitHub.Infrastructure.Persistence
 {
-    public class AppDbContext(DbContextOptions<AppDbContext> options) :DbContext(options)
+    public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<AppUser>(options)
     {
 
         public DbSet<Job> Jobs { get; set; }
@@ -17,7 +18,7 @@ namespace RecruitHub.Infrastructure.Persistence
         {
             modelBuilder.Entity<Job>(e =>
             {
-                e.ToTable("jobs");
+                
                 e.HasKey(u => u.Id);
                 e.Property(u => u.Id);
                 e.Property(u => u.Title).IsRequired().HasMaxLength(200);

@@ -1,7 +1,9 @@
 using FluentValidation;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RecruitHub.Api.Extensions;
 using RecruitHub.Api.Validators;
+using RecruitHub.Core.Common.Entities;
 using RecruitHub.Core.Repositories;
 using RecruitHub.Infrastructure.Data;
 using RecruitHub.Infrastructure.Persistence;
@@ -25,6 +27,12 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddValidatorsFromAssemblyContaining<CreateCompanyRequestValidator>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateJobRequestValidator>();
+
+
+builder.Services.AddIdentity<AppUser, IdentityRole>()
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddDefaultTokenProviders();
+
 
 
 var app = builder.Build();
