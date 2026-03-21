@@ -24,6 +24,8 @@ var dataSourceBuilder = new NpgsqlDataSourceBuilder(conn);
 dataSourceBuilder.EnableDynamicJson();
 var dataSource = dataSourceBuilder.Build();
 
+builder.Services.AddSingleton(dataSource);
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(dataSource)
            .UseSnakeCaseNamingConvention());
@@ -122,11 +124,13 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
-using (var scope = app.Services.CreateScope())
-{
-    var services = scope.ServiceProvider;
-        await Seeder.SeedRoleAsync(services);
-}
+using var scope = app.Services.CreateScope();
+var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+await db.Database.MigrateAsync();
+await Seeder.SeedRoleAsync(scope.ServiceProvider);
+
+
+
 
 
 // health check
@@ -147,7 +151,10 @@ app.MapCompanyEndpoints();
 app.MapJobEnpoints();
 
 //auth endpoints
-app.MapAuthEndpoints(); 
+app.MapAuthEndpoints();
+
+//dashboard endpoints
+app.MapDashboardEndpoints();
 
 app.Run();
 

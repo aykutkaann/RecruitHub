@@ -4,6 +4,8 @@ using RecruitHub.Core.Entities;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Npgsql;
+using NpgsqlTypes;
 
 namespace RecruitHub.Infrastructure.Persistence
 {
@@ -36,6 +38,12 @@ namespace RecruitHub.Infrastructure.Persistence
 
                 e.HasIndex(u => u.Metadata).HasMethod("gin");
 
+                // Full-text search: stored generated column from Title + Description
+                e.Property(u => u.SearchVector)
+                  .HasComputedColumnSql("to_tsvector('english', coalesce(title, '') || ' ' || coalesce(description, ''))", stored: true);
+
+                // GIN index for fast search
+                e.HasIndex(u => u.SearchVector).HasMethod("gin");
 
                 e.HasOne(u => u.Company).WithMany(u => u.Jobs).HasForeignKey(u => u.CompanyId).OnDelete(DeleteBehavior.Cascade);
 

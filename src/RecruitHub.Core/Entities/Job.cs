@@ -1,8 +1,10 @@
-﻿using RecruitHub.Core.Common;
+﻿using NpgsqlTypes;
+using RecruitHub.Core.Common;
 using RecruitHub.Core.MetaDatas;
 using System;
 using System.Collections.Generic;
 using System.Text;
+
 
 namespace RecruitHub.Core.Entities
 {
@@ -20,6 +22,8 @@ namespace RecruitHub.Core.Entities
 
         public JobMetadata Metadata { get; set; } = new();
 
+        // Full-text search vector - PostgreSQL generates this automatically
+        public NpgsqlTsVector SearchVector { get; set; } = null!;
 
     }
 }
