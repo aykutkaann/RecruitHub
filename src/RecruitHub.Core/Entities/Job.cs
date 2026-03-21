@@ -1,8 +1,10 @@
-﻿using System;
+﻿using RecruitHub.Core.Common;
+using RecruitHub.Core.MetaDatas;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace RecruitHub.Core.Common.Entities
+namespace RecruitHub.Core.Entities
 {
     public class Job : BaseEntity
     {
@@ -14,6 +16,9 @@ namespace RecruitHub.Core.Common.Entities
 
         public Guid CompanyId { get; set; }
         public Company Company { get; set; }
+
+
+        public JobMetadata Metadata { get; set; } = new();
 
 
     }

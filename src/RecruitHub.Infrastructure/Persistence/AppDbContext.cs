@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using RecruitHub.Core.Common.Entities;
+using RecruitHub.Core.Entities;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -16,6 +16,9 @@ namespace RecruitHub.Infrastructure.Persistence
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+
+            base.OnModelCreating(modelBuilder);
+
             modelBuilder.Entity<Job>(e =>
             {
                 
@@ -27,10 +30,19 @@ namespace RecruitHub.Infrastructure.Persistence
                 e.Property(u => u.CreatedAt);
                 e.Property(u => u.UpdatedAt);
 
+
+
+                e.Property(u => u.Metadata).HasColumnType("jsonb");
+
+                e.HasIndex(u => u.Metadata).HasMethod("gin");
+
+
                 e.HasOne(u => u.Company).WithMany(u => u.Jobs).HasForeignKey(u => u.CompanyId).OnDelete(DeleteBehavior.Cascade);
 
 
             });
+
+
 
             modelBuilder.Entity<Company>(e =>
             {
@@ -44,11 +56,12 @@ namespace RecruitHub.Infrastructure.Persistence
 
             });
 
+            
+
 
 
             
 
-            base.OnModelCreating(modelBuilder);
         }
 
 

@@ -1,8 +1,9 @@
-﻿using System;
+﻿using RecruitHub.Core.Common;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace RecruitHub.Core.Common.Entities
+namespace RecruitHub.Core.Entities
 {
     public class Company : BaseEntity
     {

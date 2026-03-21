@@ -1,6 +1,6 @@
 ﻿using FluentValidation;
-using RecruitHub.Core.Common.Entities;
 using RecruitHub.Core.DTOs;
+using RecruitHub.Core.Entities;
 using RecruitHub.Core.Repositories;
 
 namespace RecruitHub.Api.Extensions
@@ -18,12 +18,12 @@ namespace RecruitHub.Api.Extensions
                 
                    return Results.Ok(await repo.GetAllAsync());
                 
-            });
+            }).AllowAnonymous();
 
             group.MapGet("/{id}", async (IRepository<Job> repo, Guid id) =>
             {
                 return Results.Ok(await repo.GetByIdAsync(id));
-            });
+            }).AllowAnonymous();
 
             group.MapPost("/", async (IRepository<Job> repo, IValidator<CreateJobRequest> validator, CreateJobRequest request) =>
             {
@@ -39,8 +39,11 @@ namespace RecruitHub.Api.Extensions
                     Title = request.Title,
                     Description = request.Description,
                     Requirements = request.Requirements,
-                    CompanyId = request.CompanyId
-                    
+                    CompanyId = request.CompanyId,
+                    Metadata = request.Metadata
+
+
+
                 };
 
                 await repo.AddAsync(job);
@@ -48,7 +51,7 @@ namespace RecruitHub.Api.Extensions
 
                 return Results.Created($"/api/jobs/{job.Id}", job);
 
-            });
+            }).RequireAuthorization(p => p.RequireRole("Admin", "Employer"));
 
             group.MapPut("/{id}", async (IRepository<Job> repo, Guid id, IValidator<CreateJobRequest> validator, CreateJobRequest request) =>
             {
@@ -65,12 +68,13 @@ namespace RecruitHub.Api.Extensions
                 existingJob.Description = request.Description;
                 existingJob.Requirements = request.Requirements;
                 existingJob.CompanyId = request.CompanyId;
-                existingJob.CreatedAt = DateTimeOffset.UtcNow;
+                existingJob.UpdatedAt = DateTimeOffset.UtcNow;
+                existingJob.Metadata = request.Metadata;
 
                 repo.Update(existingJob);
                 await repo.SaveChangesAsync();
                 return Results.NoContent();
-            });
+            }).RequireAuthorization(p => p.RequireRole("Admin"));
 
             group.MapDelete("/{id}", async (IRepository<Job> repo, Guid id) =>
             {
@@ -83,7 +87,7 @@ namespace RecruitHub.Api.Extensions
                 await repo.SaveChangesAsync();
                 return Results.NoContent();
 
-            });
+            }).RequireAuthorization(p => p.RequireRole("Admin"));
 
         }
     }
